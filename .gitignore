@@ -1,0 +1,16 @@
+/datasets/
+/results/*
+!/results/*.csv
+/results/toy.csv
+!/results/rel/
+/results/rel/*
+!/results/rel/*.csv
+!/results/reference/
+/results/reference/*
+!/results/reference/*.csv
+venv*/
+/.venv/
+__pycache__/
+*.py[cod]
+.DS_Store
+.ipynb_checkpoints/
