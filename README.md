@@ -1,44 +1,40 @@
 # CellEOT
 
-**Entropic optimal transport for single-cell perturbations**
+Predict a distribution of possible responses to a perturbation for each control cell.
 
-A perturbation can lead to several cellular outcomes. A deterministic transport model gives each control cell one predicted response. CellEOT learns a conditional distribution of possible responses for each cell.
+Entropic optimal transport + cost-scaled regularization
 
-<img src="figs/conditional_transport.png" width="760" alt="Schematic comparison. A deterministic map gives a control cell one response. CellEOT assigns probabilities to several possible responses.">
+<img src="figs/conditional_transport.png" width="760" alt="A deterministic map gives a control cell one predicted response. CellEOT gives it a distribution of possible responses.">
 
-<sub>Method schematic. The illustration does not show experimental data.</sub>
+## Results
 
-## Research findings
+**StateFate clonal-fate Brier score** · Lower is better. CellEOT uses $r=1$, where $r$ measures $\varepsilon$ in units of the training cost scale.
 
-**4–29% lower within-label MMD.** At relative regularization $r=0.3$, CellEOT improved on CellOT in all five labelled lupus and SciPlex3 evaluations.
+| | CellOT | Uniform | CellEOT |
+| --- | ---: | ---: | ---: |
+| Prediction | One response per cell | Random treated cell | Response distribution per cell |
+| Test | 0.75 | **0.46** | 0.49 |
+| Held-out progenitors | 0.92 | 0.90 | **0.57** |
 
-**0.92 → 0.57 clonal-fate Brier score.** At $r=1$, CellEOT better recovered the fate distribution of held-out StateFate progenitors. Uniform sampling of training treated cells scored 0.90.
+**4–29% lower within-label MMD** vs. CellOT across five Lupus and SciPlex3 settings at $r=0.3$. On **ym155**, leaving the input unchanged scored **0.039**, compared with **0.053** for CellEOT and **0.055** for CellOT.
 
-<img src="figs/statefate_brier.png" width="580" alt="Mean Brier scores for held-out progenitors. CellOT 0.92, uniform sampling 0.90, and CellEOT 0.57. Lower is better.">
+At fixed $\varepsilon=0.05$, Uniform led on pooled MMD in **10 of 11** settings. The pooled score evaluates the treated population as a whole.
 
-<sub>Three-seed preliminary benchmarks. Relative regularization was swept on the evaluation sets, and CellOT was trained for 5,000 iterations. These runs use plan sampling without kernel lift. The fate result addresses population-level recovery.</sub>
-
-**Pooled metrics can favor a marginal baseline.** At the original fixed regularization, uniform sampling beat CellOT and both sampled WeakDual variants on pooled MMD in 10 of 11 settings. Within-label and clonal-fate metrics expose errors that pooled scores can miss. [Full results and limitations](docs/benchmarks.md)
+*Three seeds · $r$ swept on evaluation sets · CellOT trained for 5,000 steps (upstream default 100,000) · Brier scores measure recovery of the clonal fate mix.*
 
 ## How it works
 
-1. Learn a potential on the finite set of training treated cells using the weak dual of entropic optimal transport.
-2. For each control cell, use that potential and the transport cost to assign a probability to each treated cell.
-3. Draw possible responses from the resulting distribution. An optional local Gaussian lift adds variation around sampled atoms.
+Transport costs → probabilities over treated cells → sampled responses.
 
-The regularization strength is $\varepsilon = r\,s_{\mathrm{cost}}$. The scale $s_{\mathrm{cost}}$ is the median training cost gap between the nearest and tenth-nearest treated atoms. This sets regularization in units of the task's transport cost. [Mathematical model and algorithm](docs/method.md)
+At fixed $\varepsilon=0.05$, the effective support was about **1–4 treated cells per input**. Scaling $\varepsilon$ by the training cost gap makes the spread easier to compare across datasets. At matched relative regularization, adding a sparsity penalty had little effect on displacement sparsity or accuracy on 4i and Lupus. [Method and cost scale](docs/method.md)
 
 ## Quick start
 
-Run a synthetic branching task without downloading datasets.
-
 ```bash
 python -m pip install -r requirements.txt
-python experiment.py --dataset toy --iters 500
+python experiment.py --dataset toy --iters 500 --eps-rel 0.3 1
 ```
 
 ## Documentation
 
-- [Method](docs/method.md) · Conditional transport, cost scaling, and kernel lift
-- [Benchmarks](docs/benchmarks.md) · Full comparisons, metric definitions, and limitations
-- [Reproduction](docs/reproduction.md) · Data requirements, commands, and figure generation
+[Method](docs/method.md) · [Full benchmark tables and limitations](docs/benchmarks.md) · [Data and reproduction](docs/reproduction.md)
