@@ -38,3 +38,8 @@ python experiment.py --dataset toy --iters 500 --eps-rel 0.3 1
 ## Documentation
 
 [Method](docs/method.md) · [Full benchmark tables and limitations](docs/benchmarks.md) · [Data and reproduction](docs/reproduction.md)
+
+## Team
+
+Course project for STAT 41561 Statistical Optimal Transport, University of Chicago (Spring 2026),
+by Junho Lee, Antonia Baies, Taylor Kennedy, and Jiaming Zhang.
